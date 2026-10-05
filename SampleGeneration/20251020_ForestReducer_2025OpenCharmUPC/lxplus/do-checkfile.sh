@@ -6,26 +6,32 @@ if [[ $0 != *.sh ]] ; then
 fi
 
 # Max number of files to submit for each input
-MAXFILENO=1000000
+MAXFILENO=100000000
 
 # Exe parameters
-# Year=2025 ; IsData=true ; ApplyDRejection=no ; ApplyTriggerRejection=0 ; DptThreshold=2 ; ApplyZDCGapRejection=0 ; # Data 2025
-# Year=2023 ; IsData=true ; ApplyDRejection=no ; ApplyTriggerRejection=2 ; DptThreshold=2 ; ApplyZDCGapRejection=0 ; # Data 2023
-Year=2024 ; IsData=false ; ApplyDRejection=genmatched ; ApplyTriggerRejection=0 ; DptThreshold=2 ; ApplyZDCGapRejection=0 ; # MC 2024
-IsGammaNMCtype=false
+Year=2025 ; IsData=true ; ApplyDRejection=no ; ApplyTriggerRejection=0 ; DptThreshold=1 ; ApplyZDCGapRejection=0 ; # Data 2025
+# Year=2023 ; IsData=true ; ApplyDRejection=no ; ApplyTriggerRejection=2 ; DptThreshold=2 ; ApplyZDCGapRejection=0 ; # Data 2023 ZDCOr
+# Year=2025 ; IsData=true ; ApplyDRejection=no ; ApplyTriggerRejection=3 ; DptThreshold=0 ; ApplyZDCGapRejection=0 ; # Data 2025 ZB
+# Year=2025 ; IsData=false ; ApplyDRejection=genmatched ; ApplyTriggerRejection=0 ; DptThreshold=1 ; ApplyZDCGapRejection=0 ; # MC 2025
+# Year=2024 ; IsData=false ; ApplyDRejection=genmatched ; ApplyTriggerRejection=0 ; DptThreshold=2 ; ApplyZDCGapRejection=0 ; # MC 2024
+IsGammaNMCtype=true
 #
-PRIMARY="Dzero_260714-gen"
+# PRIMARY="Dzero_260714-gen"
+# PRIMARY="Dzero_260928-symmva"
+PRIMARY="Dzero_261002-lowpt"
 LABELTAG="" # e.g. versions or selections
 #
 [[ $ApplyDRejection != "no" ]] && LABELTAG+="_Drej-"$ApplyDRejection 
 [[ $DptThreshold -gt 0 ]] && LABELTAG+="_Dpt-"$DptThreshold
 [[ $ApplyTriggerRejection -gt 0 ]] && LABELTAG+="_Trig-"$ApplyTriggerRejection 
 [[ $ApplyZDCGapRejection -gt 0 ]] && LABELTAG+="_ZDCgap-"$ApplyZDCGapRejection
-
+LABELDIR='Forest'${Year}'PbPb'
+[[ $IsData == false ]] && LABELDIR+="MC"
 # 
 EXEFILE=Execute_Dzero
 COPYfiles='../../../CommonCode/root/DzeroUPC_dedxMap.root' # wrt ./
 MVAfiles='../data/weights/TMVA_trainD0_260309-gammaN_sideband_BDT-BDTG-LD-CutsGA_0-1-2-3-4-5-6*' ; YbinsMVA='-2,-1,0,1,2' ;
+# MVAfiles='../data/weights/TMVA_trainD0_260813-gammaN_sideband_BDT-BDTG-LD_0-1-2-3-4-5-6*' ; YbinsMVA='-2,2' ;
 
 ###############################################################################
 ## IMPORTANT:
@@ -35,14 +41,12 @@ MVAfiles='../data/weights/TMVA_trainD0_260309-gammaN_sideband_BDT-BDTG-LD-CutsGA
 ###############################################################################
 INPUTS=(
     # ------ gammaN -> IsGammaNMCtype=true
-    # root://xrootd-vanderbilt.sites.opensciencegrid.org//store/user/wangj/prompt-GNucleusToD0-PhotonBeamA_Bin-Pthat0_Fil-Kpi_UPC_5p36TeV_pythia8-evtgen/crab_HiForest_260328_prompt_GNucleusToD0-PhotonBeamA_Bin-Pthat0_Kpi_trkpt0p1/260430_005302/0000
-    # root://xrootd-vanderbilt.sites.opensciencegrid.org//store/user/wangj/nonprompt-GNucleusToD0-PhotonBeamA_Bin-Pthat0_Fil-Kpi_UPC_5p36TeV_pythia8-evtgen/crab_HiForest_260328_nonprompt_GNucleusToD0-PhotonBeamA_Bin-Pthat0_Kpi_trkpt0p1/260714_012049/0000
-    # root://xrootd-vanderbilt.sites.opensciencegrid.org//store/user/wangj/prompt-GNucleus-QCD-PhotonBeamA_Bin-Pthat0_UPC_5p36TeV_pythia8/crab_HiForest_260328_prompt_GNucleus-QCD-PhotonBeamA_Bin-Pthat0/260714_012341/000[0-3]
-    # root://xrootd-vanderbilt.sites.opensciencegrid.org//store/user/wangj/GNucleus-QCD-PhotonBeamA_Bin-Pthat0_UPC_5p36TeV_pythia8/crab_HiForest_260218_GNucleus-QCD-PhotonBeamA_Bin-Pthat0/260311_032100/000[0-4]
+    # root://xrootd-vanderbilt.sites.opensciencegrid.org//store/user/wangj/SoftQCD-GNucleusToPromptD0ToKPi-GBeamA_UPC_5p36TeV_pythia8-evtgen/crab_HiForest_260904_prompt_GNucleusToD0-BeamA_SoftQCD_KPi_2025_trkpt0p1/260905_230035/000[0-1]
+    # root://xrootd-vanderbilt.sites.opensciencegrid.org//store/user/wangj/SoftQCD-GNucleusToD0ToKPiKKPiPi-GBeamA_UPC_5p36TeV_pythia8-evtgen/crab_HiForest_260904_GNucleusToD0-BeamA_SoftQCD_KPiKKPiPi_2025_trkpt0p1/260906_001351/0000
     # ------ Ngamma -> IsGammaNMCtype=false
-    # root://xrootd-vanderbilt.sites.opensciencegrid.org//store/user/wangj/prompt-GNucleusToD0-PhotonBeamB_Bin-Pthat0_Fil-Kpi_UPC_5p36TeV_pythia8-evtgen/crab_HiForest_260328_prompt_GNucleusToD0-PhotonBeamB_Bin-Pthat0_Kpi_trkpt0p1/260629_165743/000[0-1]
-    # root://xrootd-vanderbilt.sites.opensciencegrid.org//store/user/wangj/nonprompt-GNucleusToD0-PhotonBeamB_Bin-Pthat0_Fil-Kpi_UPC_5p36TeV_pythia8-evtgen/crab_HiForest_260218_nonprompt_GNucleusToD0-PhotonBeamB_Bin-Pthat0_Kpi/260218_170957/0000 # not full stats
-    # root://xrootd-vanderbilt.sites.opensciencegrid.org//store/user/wangj/prompt-GNucleus-QCD-PhotonBeamB_Bin-Pthat0_UPC_5p36TeV_pythia8/crab_HiForest_260328_prompt_GNucleus-QCD-PhotonBeamB_Bin-Pthat0/260714_013413/000[0-1] # not full stats
+    # root://xrootd-vanderbilt.sites.opensciencegrid.org//store/user/wangj/SoftQCD-GNucleusToPromptD0ToKPi-GBeamB_UPC_5p36TeV_pythia8-evtgen/crab_HiForest_260904_prompt_GNucleusToD0-BeamB_SoftQCD_KPi_2025_trkpt0p1/260905_235228/000[0-1]
+    # root://xrootd-vanderbilt.sites.opensciencegrid.org//store/user/wangj/SoftQCD-GNucleusToD0ToKPiKKPiPi-GBeamB_UPC_5p36TeV_pythia8-evtgen/crab_HiForest_260904_GNucleusToD0-BeamB_SoftQCD_KPiKKPiPi_2025_trkpt0p1/260906_001916/000[0-1]
+    # root://xrootd-vanderbilt.sites.opensciencegrid.org//store/user/wangj/SoftQCD-GNucleusToNonpromptD0ToKPi-GBeamB_UPC_5p36TeV_pythia8-evtgen/crab_HiForest_260904_nonprompt_GNucleusToD0-BeamB_SoftQCD_KPi_2025_trkpt0p1/260906_000044/000[0-1]
 
     # ------ Data -> 2025
     # root://xrootd-vanderbilt.sites.opensciencegrid.org//store/user/jdlang/Run3_PbPbUPC/Forest_2025_PromptReco/HIForward0/crab_PbPbUPC_HIForward0/251227_162520/000[0-6]
@@ -58,18 +62,18 @@ INPUTS=(
     # root://xrootd-vanderbilt.sites.opensciencegrid.org//store/user/jdlang/Run3_PbPbUPC/Forest_2025_PromptReco/HIForward20/crab_PbPbUPC_HIForward20/251228_175537/000[0-6]
     # root://xrootd-vanderbilt.sites.opensciencegrid.org//store/user/jdlang/Run3_PbPbUPC/Forest_2025_PromptReco/HIForward22/crab_PbPbUPC_HIForward22/251228_175617/000[0-6]
 
-    # root://xrootd-se31-vanderbilt.sites.opensciencegrid.org//store/user/jdlang/Run3_PbPbUPC/Forest_2025_PromptReco/HIForward1/crab_PbPbUPC_HIForward1/260106_105443/000[0-6]
-    # root://xrootd-se31-vanderbilt.sites.opensciencegrid.org//store/user/jdlang/Run3_PbPbUPC/Forest_2025_PromptReco/HIForward3/crab_PbPbUPC_HIForward3/260106_153404/000[0-6]
-    # root://xrootd-se31-vanderbilt.sites.opensciencegrid.org//store/user/jdlang/Run3_PbPbUPC/Forest_2025_PromptReco/HIForward5/crab_PbPbUPC_HIForward5/260106_153448/000[0-6]
-    # root://xrootd-se31-vanderbilt.sites.opensciencegrid.org//store/user/jdlang/Run3_PbPbUPC/Forest_2025_PromptReco/HIForward7/crab_PbPbUPC_HIForward7/260106_153529/000[0-6]
-    # root://xrootd-se31-vanderbilt.sites.opensciencegrid.org//store/user/jdlang/Run3_PbPbUPC/Forest_2025_PromptReco/HIForward9/crab_PbPbUPC_HIForward9/260106_155453/000[0-6]
-    # root://xrootd-se31-vanderbilt.sites.opensciencegrid.org//store/user/jdlang/Run3_PbPbUPC/Forest_2025_PromptReco/HIForward11/crab_PbPbUPC_HIForward11/260106_155609/000[0-6]
-    # root://xrootd-se31-vanderbilt.sites.opensciencegrid.org//store/user/jdlang/Run3_PbPbUPC/Forest_2025_PromptReco/HIForward13/crab_PbPbUPC_HIForward13/260106_182341/000[0-6]
-    # root://xrootd-se31-vanderbilt.sites.opensciencegrid.org//store/user/jdlang/Run3_PbPbUPC/Forest_2025_PromptReco/HIForward15/crab_PbPbUPC_HIForward15/260106_182652/000[0-6]
-    # root://xrootd-se31-vanderbilt.sites.opensciencegrid.org//store/user/jdlang/Run3_PbPbUPC/Forest_2025_PromptReco/HIForward17/crab_PbPbUPC_HIForward17/260107_082251/000[0-6]
-    # root://xrootd-se31-vanderbilt.sites.opensciencegrid.org//store/user/jdlang/Run3_PbPbUPC/Forest_2025_PromptReco/HIForward19/crab_PbPbUPC_HIForward19/260107_082803/000[0-6]
-    # root://xrootd-se31-vanderbilt.sites.opensciencegrid.org//store/user/jdlang/Run3_PbPbUPC/Forest_2025_PromptReco/HIForward21/crab_PbPbUPC_HIForward21/260107_083102/000[0-6]
-    # root://xrootd-se31-vanderbilt.sites.opensciencegrid.org//store/user/jdlang/Run3_PbPbUPC/Forest_2025_PromptReco/HIForward23/crab_PbPbUPC_HIForward23/260107_083355/000[0-6]
+    # root://xrootd-vanderbilt.sites.opensciencegrid.org//store/user/jdlang/Run3_PbPbUPC/Forest_2025_PromptReco/HIForward1/crab_PbPbUPC_HIForward1/260106_105443/000[0-6]
+    # root://xrootd-vanderbilt.sites.opensciencegrid.org//store/user/jdlang/Run3_PbPbUPC/Forest_2025_PromptReco/HIForward3/crab_PbPbUPC_HIForward3/260106_153404/000[0-6]
+    # root://xrootd-vanderbilt.sites.opensciencegrid.org//store/user/jdlang/Run3_PbPbUPC/Forest_2025_PromptReco/HIForward5/crab_PbPbUPC_HIForward5/260106_153448/000[0-6]
+    # root://xrootd-vanderbilt.sites.opensciencegrid.org//store/user/jdlang/Run3_PbPbUPC/Forest_2025_PromptReco/HIForward7/crab_PbPbUPC_HIForward7/260106_153529/000[0-6]
+    # root://xrootd-vanderbilt.sites.opensciencegrid.org//store/user/jdlang/Run3_PbPbUPC/Forest_2025_PromptReco/HIForward9/crab_PbPbUPC_HIForward9/260106_155453/000[0-6]
+    # root://xrootd-vanderbilt.sites.opensciencegrid.org//store/user/jdlang/Run3_PbPbUPC/Forest_2025_PromptReco/HIForward11/crab_PbPbUPC_HIForward11/260106_155609/000[0-6]
+    # root://xrootd-vanderbilt.sites.opensciencegrid.org//store/user/jdlang/Run3_PbPbUPC/Forest_2025_PromptReco/HIForward13/crab_PbPbUPC_HIForward13/260106_182341/000[0-6]
+    # root://xrootd-vanderbilt.sites.opensciencegrid.org//store/user/jdlang/Run3_PbPbUPC/Forest_2025_PromptReco/HIForward15/crab_PbPbUPC_HIForward15/260106_182652/000[0-6]
+    # root://xrootd-vanderbilt.sites.opensciencegrid.org//store/user/jdlang/Run3_PbPbUPC/Forest_2025_PromptReco/HIForward17/crab_PbPbUPC_HIForward17/260107_082251/000[0-6]
+    # root://xrootd-vanderbilt.sites.opensciencegrid.org//store/user/jdlang/Run3_PbPbUPC/Forest_2025_PromptReco/HIForward19/crab_PbPbUPC_HIForward19/260107_082803/000[0-6]
+    # root://xrootd-vanderbilt.sites.opensciencegrid.org//store/user/jdlang/Run3_PbPbUPC/Forest_2025_PromptReco/HIForward21/crab_PbPbUPC_HIForward21/260107_083102/000[0-6]
+    # root://xrootd-vanderbilt.sites.opensciencegrid.org//store/user/jdlang/Run3_PbPbUPC/Forest_2025_PromptReco/HIForward23/crab_PbPbUPC_HIForward23/260107_083355/000[0-6]
     
     # ------ Data -> 2023
     # root://xrootd-vanderbilt.sites.opensciencegrid.org//store/user/jdlang/Run3_PbPbUPC/Forest_2023_Jan2024ReReco_2025Reforest/HIForward0/crab_2023PbPbUPC_Jan2024ReReco_20260212Forest_HIForward0/260212_170406/000[0-1]
@@ -115,6 +119,16 @@ INPUTS=(
     # root://xrootd-vanderbilt.sites.opensciencegrid.org//store/user/jdlang/Run3_PbPbUPC/Forest_2023_Feb2025ReReco_2025Reforest/HIForward18/crab_2023PbPbUPC_Feb2025ReReco_20260521Forest_HIForward18/260609_195311/000[0-1]
     # root://xrootd-vanderbilt.sites.opensciencegrid.org//store/user/jdlang/Run3_PbPbUPC/Forest_2023_Feb2025ReReco_2025Reforest/HIForward19/crab_2023PbPbUPC_Feb2025ReReco_20260521Forest_HIForward19/260609_195346/000[0-1]
 
+    # ------ MC gammaN 2024 -> IsGammaNMCtype=true
+    # root://xrootd-vanderbilt.sites.opensciencegrid.org//store/user/wangj/prompt-GNucleusToD0-PhotonBeamA_Bin-Pthat0_Fil-Kpi_UPC_5p36TeV_pythia8-evtgen/crab_HiForest_260328_prompt_GNucleusToD0-PhotonBeamA_Bin-Pthat0_Kpi_trkpt0p1/260430_005302/0000
+    # root://xrootd-vanderbilt.sites.opensciencegrid.org//store/user/wangj/nonprompt-GNucleusToD0-PhotonBeamA_Bin-Pthat0_Fil-Kpi_UPC_5p36TeV_pythia8-evtgen/crab_HiForest_260328_nonprompt_GNucleusToD0-PhotonBeamA_Bin-Pthat0_Kpi_trkpt0p1/260714_012049/0000
+    # root://xrootd-vanderbilt.sites.opensciencegrid.org//store/user/wangj/prompt-GNucleus-QCD-PhotonBeamA_Bin-Pthat0_UPC_5p36TeV_pythia8/crab_HiForest_260328_prompt_GNucleus-QCD-PhotonBeamA_Bin-Pthat0/260714_012341/000[0-3]
+    # root://xrootd-vanderbilt.sites.opensciencegrid.org//store/user/wangj/GNucleus-QCD-PhotonBeamA_Bin-Pthat0_UPC_5p36TeV_pythia8/crab_HiForest_260218_GNucleus-QCD-PhotonBeamA_Bin-Pthat0/260311_032100/000[0-4]
+    # ------ MC Ngamma 2024 -> IsGammaNMCtype=false
+    # root://xrootd-vanderbilt.sites.opensciencegrid.org//store/user/wangj/prompt-GNucleusToD0-PhotonBeamB_Bin-Pthat0_Fil-Kpi_UPC_5p36TeV_pythia8-evtgen/crab_HiForest_260328_prompt_GNucleusToD0-PhotonBeamB_Bin-Pthat0_Kpi_trkpt0p1/260629_165743/000[0-1]
+    # root://xrootd-vanderbilt.sites.opensciencegrid.org//store/user/wangj/nonprompt-GNucleusToD0-PhotonBeamB_Bin-Pthat0_Fil-Kpi_UPC_5p36TeV_pythia8-evtgen/crab_HiForest_260218_nonprompt_GNucleusToD0-PhotonBeamB_Bin-Pthat0_Kpi/260218_170957/0000 # 30% stats (50660)
+    # root://xrootd-vanderbilt.sites.opensciencegrid.org//store/user/wangj/prompt-GNucleus-QCD-PhotonBeamB_Bin-Pthat0_UPC_5p36TeV_pythia8/crab_HiForest_260328_prompt_GNucleus-QCD-PhotonBeamB_Bin-Pthat0/260714_013413/000[0-1] # 70% stats (50660)
+
     # ------ Data -> clusComp
     # # 2025 EmptyBX
     # /eos/cms/store/group/phys_heavyions/wangj/Forest2025PbPb/forest/crab_HiForest_260218_HIEmptyBX_HIRun2025A_PromptReco_v1/260219_194030/0000
@@ -144,7 +158,7 @@ INPUTS=(
     
 )
 
-OUTPUTPRIDIR="/eos/cms/store/group/phys_heavyions/"$USER"/Forest"${Year}"PbPb"
+OUTPUTPRIDIR="/eos/cms/store/group/phys_heavyions/"$USER"/"$LABELDIR
 LOGBASEDIR=$PWD # eos does not work for logs
 
 ######################################################
