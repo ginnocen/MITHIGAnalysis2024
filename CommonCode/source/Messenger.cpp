@@ -2236,6 +2236,7 @@ bool PbPbUPCTrackTreeMessenger::Initialize()
    xErrVtx = nullptr;
    yErrVtx = nullptr;
    zErrVtx = nullptr;
+   nTracksVtx = nullptr;
    trkPt = nullptr;
    trkEta = nullptr;
    trkPhi = nullptr;
@@ -2259,6 +2260,7 @@ bool PbPbUPCTrackTreeMessenger::Initialize()
    Tree->SetBranchAddress("xErrVtx", &xErrVtx);
    Tree->SetBranchAddress("yErrVtx", &yErrVtx);
    Tree->SetBranchAddress("zErrVtx", &zErrVtx);
+   Tree->SetBranchAddress("nTracksVtx", &nTracksVtx);
    Tree->SetBranchAddress("trkPt", &trkPt);
    Tree->SetBranchAddress("trkEta", &trkEta);
    Tree->SetBranchAddress("trkPhi", &trkPhi);
@@ -2822,6 +2824,10 @@ bool DfinderMasterMessenger::Initialize()
     CheckAndSetBranch(Tree, Dtrk1P);
     CheckAndSetBranch(Tree, Dtrk1Pt);
     CheckAndSetBranch(Tree, Dtrk1PtErr);
+    CheckAndSetBranch(Tree, Dtrk1Dz1);
+    CheckAndSetBranch(Tree, Dtrk1DzError1);
+    CheckAndSetBranch(Tree, Dtrk1Dxy1);
+    CheckAndSetBranch(Tree, Dtrk1DxyError1);
     CheckAndSetBranch(Tree, Dtrk1Eta);
     CheckAndSetBranch(Tree, Dtrk1dedx);
     CheckAndSetBranch(Tree, Dtrk1MassHypo);
@@ -2832,6 +2838,10 @@ bool DfinderMasterMessenger::Initialize()
     CheckAndSetBranch(Tree, Dtrk2P);
     CheckAndSetBranch(Tree, Dtrk2Pt);
     CheckAndSetBranch(Tree, Dtrk2PtErr);
+    CheckAndSetBranch(Tree, Dtrk2Dz1);
+    CheckAndSetBranch(Tree, Dtrk2DzError1);
+    CheckAndSetBranch(Tree, Dtrk2Dxy1);
+    CheckAndSetBranch(Tree, Dtrk2DxyError1);
     CheckAndSetBranch(Tree, Dtrk2Eta);
     CheckAndSetBranch(Tree, Dtrk2dedx);
     CheckAndSetBranch(Tree, Dtrk2MassHypo);
@@ -2842,6 +2852,10 @@ bool DfinderMasterMessenger::Initialize()
     CheckAndSetBranch(Tree, Dtrk3P);
     CheckAndSetBranch(Tree, Dtrk3Pt);
     CheckAndSetBranch(Tree, Dtrk3PtErr);
+    CheckAndSetBranch(Tree, Dtrk3Dz1);
+    CheckAndSetBranch(Tree, Dtrk3DzError1);
+    CheckAndSetBranch(Tree, Dtrk3Dxy1);
+    CheckAndSetBranch(Tree, Dtrk3DxyError1);
     CheckAndSetBranch(Tree, Dtrk3Eta);
     CheckAndSetBranch(Tree, Dtrk3dedx);
     CheckAndSetBranch(Tree, Dtrk3MassHypo);
@@ -2852,6 +2866,10 @@ bool DfinderMasterMessenger::Initialize()
     CheckAndSetBranch(Tree, Dtrk4P);
     CheckAndSetBranch(Tree, Dtrk4Pt);
     CheckAndSetBranch(Tree, Dtrk4PtErr);
+    CheckAndSetBranch(Tree, Dtrk4Dz1);
+    CheckAndSetBranch(Tree, Dtrk4DzError1);
+    CheckAndSetBranch(Tree, Dtrk4Dxy1);
+    CheckAndSetBranch(Tree, Dtrk4DxyError1);
     CheckAndSetBranch(Tree, Dtrk4Eta);
     CheckAndSetBranch(Tree, Dtrk4dedx);
     CheckAndSetBranch(Tree, Dtrk4MassHypo);
@@ -3594,6 +3612,10 @@ DzeroUPCTreeMessenger::~DzeroUPCTreeMessenger()
       delete Dtrk1P;
       delete Dtrk1Pt;
       delete Dtrk1PtErr;
+      delete Dtrk1Dz1;
+      delete Dtrk1DzError1;
+      delete Dtrk1Dxy1;
+      delete Dtrk1DxyError1;
       delete Dtrk1Eta;
       delete Dtrk1dedx;
       delete Dtrk1MassHypo;
@@ -3605,6 +3627,10 @@ DzeroUPCTreeMessenger::~DzeroUPCTreeMessenger()
       delete Dtrk2P;
       delete Dtrk2Pt;
       delete Dtrk2PtErr;
+      delete Dtrk2Dz1;
+      delete Dtrk2DzError1;
+      delete Dtrk2Dxy1;
+      delete Dtrk2DxyError1;
       delete Dtrk2Eta;
       delete Dtrk2dedx;
       delete Dtrk2MassHypo;
@@ -3676,6 +3702,10 @@ bool DzeroUPCTreeMessenger::Initialize(bool Debug)
    Dtrk1P = nullptr;
    Dtrk1Pt = nullptr;
    Dtrk1PtErr = nullptr;
+   Dtrk1Dz1 = nullptr;
+   Dtrk1DzError1 = nullptr;
+   Dtrk1Dxy1 = nullptr;
+   Dtrk1DxyError1 = nullptr;
    Dtrk1Eta = nullptr;
    Dtrk1dedx = nullptr;
    Dtrk1MassHypo = nullptr;
@@ -3687,6 +3717,10 @@ bool DzeroUPCTreeMessenger::Initialize(bool Debug)
    Dtrk2P = nullptr;
    Dtrk2Pt = nullptr;
    Dtrk2PtErr = nullptr;
+   Dtrk2Dz1 = nullptr;
+   Dtrk2DzError1 = nullptr;
+   Dtrk2Dxy1 = nullptr;
+   Dtrk2DxyError1 = nullptr;
    Dtrk2Eta = nullptr;
    Dtrk2dedx = nullptr;
    Dtrk2MassHypo = nullptr;
@@ -3733,6 +3767,7 @@ bool DzeroUPCTreeMessenger::Initialize(bool Debug)
    CheckAndSetBranch(Tree, VXError);
    CheckAndSetBranch(Tree, VYError);
    CheckAndSetBranch(Tree, VZError);
+   CheckAndSetBranch(Tree, nTrkVtx);
    CheckAndSetBranch(Tree, nVtx);
    CheckAndSetBranch(Tree, isL1ZDCOr);
    CheckAndSetBranch(Tree, isL1ZDCOr_Min400_Max10000);
@@ -3776,6 +3811,10 @@ bool DzeroUPCTreeMessenger::Initialize(bool Debug)
    CheckAndSetBranch(Tree, Dtrk1P);
    CheckAndSetBranch(Tree, Dtrk1Pt);
    CheckAndSetBranch(Tree, Dtrk1PtErr);
+   CheckAndSetBranch(Tree, Dtrk1Dz1);
+   CheckAndSetBranch(Tree, Dtrk1DzError1);
+   CheckAndSetBranch(Tree, Dtrk1Dxy1);
+   CheckAndSetBranch(Tree, Dtrk1DxyError1);
    CheckAndSetBranch(Tree, Dtrk1Eta);
    CheckAndSetBranch(Tree, Dtrk1dedx);
    CheckAndSetBranch(Tree, Dtrk1MassHypo);
@@ -3890,6 +3929,10 @@ bool DzeroUPCTreeMessenger::SetBranch(TTree *T)
    Dmass = new std::vector<float>();
    Dtrk1Pt = new std::vector<float>();
    Dtrk1PtErr = new std::vector<float>();
+   Dtrk1Dz1 = new std::vector<float>();
+   Dtrk1DzError1 = new std::vector<float>();
+   Dtrk1Dxy1 = new std::vector<float>();
+   Dtrk1DxyError1 = new std::vector<float>();
    Dtrk1Eta = new std::vector<float>();
    Dtrk1dedx = new std::vector<float>();
    Dtrk1MassHypo = new std::vector<float>();
@@ -3901,6 +3944,10 @@ bool DzeroUPCTreeMessenger::SetBranch(TTree *T)
    Dtrk1ProtScore = new std::vector<float>();
    Dtrk2Pt = new std::vector<float>();
    Dtrk2PtErr = new std::vector<float>();
+   Dtrk2Dz1 = new std::vector<float>();
+   Dtrk2DzError1 = new std::vector<float>();
+   Dtrk2Dxy1 = new std::vector<float>();
+   Dtrk2DxyError1 = new std::vector<float>();
    Dtrk2Eta = new std::vector<float>();
    Dtrk2dedx = new std::vector<float>();
    Dtrk2MassHypo = new std::vector<float>();
@@ -3950,6 +3997,7 @@ bool DzeroUPCTreeMessenger::SetBranch(TTree *T)
    Tree->Branch("VXError",               &VXError, "VXError/F");
    Tree->Branch("VYError",               &VYError, "VYError/F");
    Tree->Branch("VZError",               &VZError, "VZError/F");
+   Tree->Branch("nTrkVtx",                  &nTrkVtx, "nTrkVtx/I");
    Tree->Branch("nVtx",                  &nVtx, "nVtx/I");
    Tree->Branch("isL1ZDCOr",             &isL1ZDCOr, "isL1ZDCOr/O");
    Tree->Branch("isL1ZDCOr_Min400_Max10000",      &isL1ZDCOr_Min400_Max10000, "isL1ZDCOr_Min400_Max10000/O");
@@ -3993,6 +4041,10 @@ bool DzeroUPCTreeMessenger::SetBranch(TTree *T)
    Tree->Branch("Dmass",                 &Dmass);
    Tree->Branch("Dtrk1Pt",               &Dtrk1Pt);
    Tree->Branch("Dtrk1PtErr",            &Dtrk1PtErr);
+   Tree->Branch("Dtrk1Dz1",               &Dtrk1Dz1);
+   Tree->Branch("Dtrk1DzError1",            &Dtrk1DzError1);
+   Tree->Branch("Dtrk1Dxy1",               &Dtrk1Dxy1);
+   Tree->Branch("Dtrk1DxyError1",            &Dtrk1DxyError1);
    Tree->Branch("Dtrk1Eta",              &Dtrk1Eta);
    Tree->Branch("Dtrk1dedx",             &Dtrk1dedx);
    Tree->Branch("Dtrk1MassHypo",         &Dtrk1MassHypo);
@@ -4004,6 +4056,10 @@ bool DzeroUPCTreeMessenger::SetBranch(TTree *T)
    Tree->Branch("Dtrk1ProtScore",        &Dtrk1ProtScore);
    Tree->Branch("Dtrk2Pt",               &Dtrk2Pt);
    Tree->Branch("Dtrk2PtErr",            &Dtrk2PtErr);
+   Tree->Branch("Dtrk2Dz1",               &Dtrk2Dz1);
+   Tree->Branch("Dtrk2DzError1",            &Dtrk2DzError1);
+   Tree->Branch("Dtrk2Dxy1",               &Dtrk2Dxy1);
+   Tree->Branch("Dtrk2DxyError1",            &Dtrk2DxyError1);
    Tree->Branch("Dtrk2Eta",              &Dtrk2Eta);
    Tree->Branch("Dtrk2dedx",             &Dtrk2dedx);
    Tree->Branch("Dtrk2MassHypo",         &Dtrk2MassHypo);
@@ -4075,6 +4131,7 @@ void DzeroUPCTreeMessenger::Clear()
    VXError = 0.;
    VYError = 0.;
    VZError = 0.;
+   nTrkVtx = 0;
    nVtx = 0;
    isL1ZDCOr = false;
    isL1ZDCOr_Min400_Max10000 = false;
@@ -4117,6 +4174,10 @@ void DzeroUPCTreeMessenger::Clear()
    Dmass->clear();
    Dtrk1Pt->clear();
    Dtrk1PtErr->clear();
+   Dtrk1Dz1->clear();
+   Dtrk1DzError1->clear();
+   Dtrk1Dxy1->clear();
+   Dtrk1DxyError1->clear();
    Dtrk1Eta->clear();
    Dtrk1P->clear();
    Dtrk1dedx->clear();
@@ -4128,6 +4189,10 @@ void DzeroUPCTreeMessenger::Clear()
    Dtrk1ProtScore->clear();
    Dtrk2Pt->clear();
    Dtrk2PtErr->clear();
+   Dtrk2Dz1->clear();
+   Dtrk2DzError1->clear();
+   Dtrk2Dxy1->clear();
+   Dtrk2DxyError1->clear();
    Dtrk2Eta->clear();
    Dtrk2P->clear();
    Dtrk2dedx->clear();
@@ -4193,6 +4258,7 @@ void DzeroUPCTreeMessenger::CopyNonTrack(DzeroUPCTreeMessenger &M)
    VXError              = M.VXError;
    VYError              = M.VYError;
    VZError              = M.VZError;
+   nTrkVtx                 = M.nTrkVtx;
    nVtx                 = M.nVtx;
    isL1ZDCOr            = M.isL1ZDCOr;
    isL1ZDCOr_Min400_Max10000     = M.isL1ZDCOr_Min400_Max10000;
@@ -4235,6 +4301,10 @@ void DzeroUPCTreeMessenger::CopyNonTrack(DzeroUPCTreeMessenger &M)
    if(Dmass != nullptr && M.Dmass != nullptr)   *Dmass = *(M.Dmass);
    if(Dtrk1Pt != nullptr && M.Dtrk1Pt != nullptr)   *Dtrk1Pt = *(M.Dtrk1Pt);
    if(Dtrk1PtErr != nullptr && M.Dtrk1PtErr != nullptr)   *Dtrk1PtErr = *(M.Dtrk1PtErr);
+   if(Dtrk1Dz1 != nullptr && M.Dtrk1Dz1 != nullptr)   *Dtrk1Dz1 = *(M.Dtrk1Dz1);
+   if(Dtrk1DzError1 != nullptr && M.Dtrk1DzError1 != nullptr)   *Dtrk1DzError1 = *(M.Dtrk1DzError1);
+   if(Dtrk1Dxy1 != nullptr && M.Dtrk1Dxy1 != nullptr)   *Dtrk1Dxy1 = *(M.Dtrk1Dxy1);
+   if(Dtrk1DxyError1 != nullptr && M.Dtrk1DxyError1 != nullptr)   *Dtrk1DxyError1 = *(M.Dtrk1DxyError1);
    if(Dtrk1Eta != nullptr && M.Dtrk1Eta != nullptr)   *Dtrk1Eta = *(M.Dtrk1Eta);
    if(Dtrk1P != nullptr && M.Dtrk1P != nullptr)   *Dtrk1P = *(M.Dtrk1P);
    if(Dtrk1dedx != nullptr && M.Dtrk1dedx != nullptr)   *Dtrk1dedx = *(M.Dtrk1dedx);
@@ -4246,6 +4316,10 @@ void DzeroUPCTreeMessenger::CopyNonTrack(DzeroUPCTreeMessenger &M)
    if(Dtrk1ProtScore != nullptr && M.Dtrk1ProtScore != nullptr)   *Dtrk1ProtScore = *(M.Dtrk1ProtScore);
    if(Dtrk2Pt != nullptr && M.Dtrk2Pt != nullptr)   *Dtrk2Pt = *(M.Dtrk2Pt);
    if(Dtrk2PtErr != nullptr && M.Dtrk2PtErr != nullptr)   *Dtrk2PtErr = *(M.Dtrk2PtErr);
+   if(Dtrk2Dz1 != nullptr && M.Dtrk2Dz1 != nullptr)   *Dtrk2Dz1 = *(M.Dtrk2Dz1);
+   if(Dtrk2DzError1 != nullptr && M.Dtrk2DzError1 != nullptr)   *Dtrk2DzError1 = *(M.Dtrk2DzError1);
+   if(Dtrk2Dxy1 != nullptr && M.Dtrk2Dxy1 != nullptr)   *Dtrk2Dxy1 = *(M.Dtrk2Dxy1);
+   if(Dtrk2DxyError1 != nullptr && M.Dtrk2DxyError1 != nullptr)   *Dtrk2DxyError1 = *(M.Dtrk2DxyError1);
    if(Dtrk2Eta != nullptr && M.Dtrk2Eta != nullptr)   *Dtrk2Eta = *(M.Dtrk2Eta);
    if(Dtrk2P != nullptr && M.Dtrk2P != nullptr)   *Dtrk2P = *(M.Dtrk2P);
    if(Dtrk2dedx != nullptr && M.Dtrk2dedx != nullptr)   *Dtrk2dedx = *(M.Dtrk2dedx);
@@ -4434,6 +4508,7 @@ bool DzeroUPCMicroTreeMessenger::Initialize(bool Debug)
 //   CheckAndSetBranch(Tree, VXError);
 //   CheckAndSetBranch(Tree, VYError);
 //   CheckAndSetBranch(Tree, VZError);
+   // CheckAndSetBranch(Tree, nTrkVtx);
    CheckAndSetBranch(Tree, nVtx);
    CheckAndSetBranch(Tree, isL1ZDCOr);
    CheckAndSetBranch(Tree, isL1ZDCOr_Min400_Max10000);
