@@ -510,6 +510,10 @@ public:
     float Dtrk1P[DFINDERCOUNTMAX];
     float Dtrk1Pt[DFINDERCOUNTMAX];
     float Dtrk1PtErr[DFINDERCOUNTMAX];
+    float Dtrk1Dz1[DFINDERCOUNTMAX];
+    float Dtrk1DzError1[DFINDERCOUNTMAX];
+    float Dtrk1Dxy1[DFINDERCOUNTMAX];
+    float Dtrk1DxyError1[DFINDERCOUNTMAX];
     float Dtrk1Eta[DFINDERCOUNTMAX];
     float Dtrk1dedx[DFINDERCOUNTMAX];
     float Dtrk1MassHypo[DFINDERCOUNTMAX];
@@ -520,6 +524,10 @@ public:
     float Dtrk2P[DFINDERCOUNTMAX];
     float Dtrk2Pt[DFINDERCOUNTMAX];
     float Dtrk2PtErr[DFINDERCOUNTMAX];
+    float Dtrk2Dz1[DFINDERCOUNTMAX];
+    float Dtrk2DzError1[DFINDERCOUNTMAX];
+    float Dtrk2Dxy1[DFINDERCOUNTMAX];
+    float Dtrk2DxyError1[DFINDERCOUNTMAX];
     float Dtrk2Eta[DFINDERCOUNTMAX];
     float Dtrk2dedx[DFINDERCOUNTMAX];
     float Dtrk2MassHypo[DFINDERCOUNTMAX];
@@ -530,6 +538,10 @@ public:
     float Dtrk3P[DFINDERCOUNTMAX];
     float Dtrk3Pt[DFINDERCOUNTMAX];
     float Dtrk3PtErr[DFINDERCOUNTMAX];
+    float Dtrk3Dz1[DFINDERCOUNTMAX];
+    float Dtrk3DzError1[DFINDERCOUNTMAX];
+    float Dtrk3Dxy1[DFINDERCOUNTMAX];
+    float Dtrk3DxyError1[DFINDERCOUNTMAX];
     float Dtrk3Eta[DFINDERCOUNTMAX];
     float Dtrk3dedx[DFINDERCOUNTMAX];
     float Dtrk3MassHypo[DFINDERCOUNTMAX];
@@ -540,6 +552,10 @@ public:
     float Dtrk4P[DFINDERCOUNTMAX];
     float Dtrk4Pt[DFINDERCOUNTMAX];
     float Dtrk4PtErr[DFINDERCOUNTMAX];
+    float Dtrk4Dz1[DFINDERCOUNTMAX];
+    float Dtrk4DzError1[DFINDERCOUNTMAX];
+    float Dtrk4Dxy1[DFINDERCOUNTMAX];
+    float Dtrk4DxyError1[DFINDERCOUNTMAX];
     float Dtrk4Eta[DFINDERCOUNTMAX];
     float Dtrk4dedx[DFINDERCOUNTMAX];
     float Dtrk4MassHypo[DFINDERCOUNTMAX];
@@ -556,6 +572,10 @@ public:
     float DRestrk1P[DFINDERCOUNTMAX];
     float DRestrk1Pt[DFINDERCOUNTMAX];
     float DRestrk1PtErr[DFINDERCOUNTMAX];
+    float DRestrk1Dz1[DFINDERCOUNTMAX];
+    float DRestrk1DzError1[DFINDERCOUNTMAX];
+    float DRestrk1Dxy1[DFINDERCOUNTMAX];
+    float DRestrk1DxyError1[DFINDERCOUNTMAX];
     float DRestrk1Eta[DFINDERCOUNTMAX];
     float DRestrk1dedx[DFINDERCOUNTMAX];
     float DRestrk1MassHypo[DFINDERCOUNTMAX];
@@ -564,6 +584,10 @@ public:
     float DRestrk2P[DFINDERCOUNTMAX];
     float DRestrk2Pt[DFINDERCOUNTMAX];
     float DRestrk2PtErr[DFINDERCOUNTMAX];
+    float DRestrk2Dz1[DFINDERCOUNTMAX];
+    float DRestrk2DzError1[DFINDERCOUNTMAX];
+    float DRestrk2Dxy1[DFINDERCOUNTMAX];
+    float DRestrk2DxyError1[DFINDERCOUNTMAX];
     float DRestrk2Eta[DFINDERCOUNTMAX];
     float DRestrk2dedx[DFINDERCOUNTMAX];
     float DRestrk2MassHypo[DFINDERCOUNTMAX];
@@ -847,6 +871,7 @@ public:
    std::vector<float> *xErrVtx;
    std::vector<float> *yErrVtx;
    std::vector<float> *zErrVtx;
+   std::vector<int> *nTracksVtx;
    std::vector<float> *trkPt;
    std::vector<float> *trkEta;
    std::vector<float> *trkPhi;
@@ -1118,7 +1143,7 @@ public:
   double clusComp_quality;
    //FIXME: these refer to best vertex positions calculated from the track tree
    float VX, VY, VZ, VXError, VYError, VZError; //best vertex from track tree
-   int nVtx;
+  int nVtx, nTrkVtx;
    bool isL1ZDCXORJet8, isL1ZDCXORJet12, isL1ZDCXORJet16;
    bool isL1ZDCOr, isL1ZDCOr_Min400_Max10000, isL1ZDCOr_Max400_Pixel, isL1ZDCOr_Max10000;
    bool isZeroBias, isZeroBias_Min400_Max10000, isZeroBias_Max400_Pixel, isZeroBias_Max10000;
@@ -1150,6 +1175,10 @@ public:
    std::vector<float> *Dtrk1P;
    std::vector<float> *Dtrk1Pt;
    std::vector<float> *Dtrk1PtErr;
+   std::vector<float> *Dtrk1Dz1;
+   std::vector<float> *Dtrk1DzError1;
+   std::vector<float> *Dtrk1Dxy1;
+   std::vector<float> *Dtrk1DxyError1;
    std::vector<float> *Dtrk1Eta;
    std::vector<float> *Dtrk1dedx;
    std::vector<float> *Dtrk1MassHypo;
@@ -1161,6 +1190,10 @@ public:
    std::vector<float> *Dtrk2P;
    std::vector<float> *Dtrk2Pt;
    std::vector<float> *Dtrk2PtErr;
+   std::vector<float> *Dtrk2Dz1;
+   std::vector<float> *Dtrk2DzError1;
+   std::vector<float> *Dtrk2Dxy1;
+   std::vector<float> *Dtrk2DxyError1;
    std::vector<float> *Dtrk2Eta;
    std::vector<float> *Dtrk2dedx;
    std::vector<float> *Dtrk2MassHypo;

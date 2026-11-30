@@ -1,7 +1,7 @@
 #!/bin/bash
 
-if [[ $# -ne 14 ]]; then
-    echo "usage: ./tt-skim-checkfile.sh [executable file] [input file] [output dir] [output filename] [release] [IsData] [ApplyDRejection] [IsGammaNMCtype] [Year] [ApplyTriggerRejection] [DptThreshold] [ApplyZDCGapRejection] [WeightMVA] [YbinsMVA]"
+if [[ $# -ne 15 ]]; then
+    echo "usage: ./tt-skim-checkfile.sh [executable file] [input file] [output dir] [output filename] [release] [IsData] [ApplyDRejection] [IsGammaNMCtype] [Year] [ApplyTriggerRejection] [DptThreshold] [ApplyZDCGapRejection] [WeightMVA] [YbinsMVA] [PtbinsMVA]"
     exit 1
 fi
 
@@ -19,6 +19,7 @@ DptThreshold=${11}
 ApplyZDCGapRejection=${12}
 WeightMVA=${13}
 YbinsMVA="${14}"
+PtbinsMVA="${15}"
 
 echo "SCRAM_ARCH:          "$SCRAM_ARCH
 echo "PWD:                 "$PWD
@@ -42,8 +43,8 @@ INFILE_NAME=$PWD/${INFILE##*/}
 
     input_file=$INFILE
     rm -f $INFILE_NAME
-    xrdcp $INFILE .
-    [[ -f $INFILE_NAME ]] && input_file=$INFILE_NAME || echo "xrdcp failed."
+    # xrdcp $INFILE .
+    # [[ -f $INFILE_NAME ]] && input_file=$INFILE_NAME || echo "xrdcp failed."
 
     tar -xzvf weights.tar.gz
     
@@ -54,6 +55,7 @@ INFILE_NAME=$PWD/${INFILE##*/}
                --RootPID DzeroUPC_dedxMap.root \
                --WeightMVA $WeightMVA \
                --YbinsMVA $YbinsMVA \
+               --PtbinsMVA $PtbinsMVA \
                --ApplyTriggerRejection $ApplyTriggerRejection \
                --ApplyEventRejection false \
                --ApplyZDCGapRejection $ApplyZDCGapRejection \

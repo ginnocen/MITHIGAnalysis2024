@@ -44,6 +44,7 @@ int main(int argc, char *argv[]) {
   const auto RootPID = CL.Get("RootPID", "../../CommonCode/root/DzeroUPC_dedxMap.root");
   const auto WeightMVA = CL.Get("WeightMVA", ""); // ""
   auto ybinsMVA = xjjc::vec_cast<double, float>(CL.GetDoubleVector("YbinsMVA", std::vector<double>{}));
+  auto ptbinsMVA = xjjc::vec_cast<double, float>(CL.GetDoubleVector("PtbinsMVA", std::vector<double>{}));
 
   double Fraction = CL.GetDouble("Fraction", 1.00);
   float ZDCMinus1nThreshold = CL.GetDouble("ZDCMinus1nThreshold", 1000.);
@@ -84,7 +85,7 @@ int main(int argc, char *argv[]) {
   std::set<std::string> allowedApplyDRejection = {
     "no", "or", "nominal", "loose",
     "systdsvpvsig", "systdtrkpt", "systdalpha", "systddtheta", "systdchi2cl",
-    "pasor", "pas",
+    "pasor", "pas", "bdt",
     "passystdsvpvsig", "passystdtrkpt", "passystdalpha", "passystdchi2cl",
     "genmatched"
   };
@@ -114,8 +115,8 @@ int main(int argc, char *argv[]) {
     fdedxProtSigmaHi = dedxFunctions[8];
   }
 
-  auto mvas = mytmva::dir_to_weights(WeightMVA, ybinsMVA);
-  bool do_mva = !mvas.empty() && !ybinsMVA.empty();
+  auto mvas = mytmva::dir_to_weights(WeightMVA, ybinsMVA, ptbinsMVA);
+  bool do_mva = !mvas.empty() && !ybinsMVA.empty() && !ptbinsMVA.empty();
     
   for (const auto& InputFileName : InputFileNames) {
     auto* InputFile = TFile::Open(InputFileName.c_str());
@@ -192,6 +193,7 @@ int main(int argc, char *argv[]) {
         MDzeroUPC.VXError = MTrackPbPbUPC.xErrVtx->at(BestVertex);
         MDzeroUPC.VYError = MTrackPbPbUPC.yErrVtx->at(BestVertex);
         MDzeroUPC.VZError = MTrackPbPbUPC.zErrVtx->at(BestVertex);
+        MDzeroUPC.nTrkVtx = MTrackPbPbUPC.nTracksVtx->at(BestVertex);
       }
       MDzeroUPC.nVtx = MTrackPbPbUPC.nVtx;
 
@@ -253,9 +255,9 @@ int main(int argc, char *argv[]) {
           MDzeroUPC.isL1ZDCXORJet12 = MTrigger.CheckTriggerStartWith("HLT_HIUPC_SingleJet12_ZDC1nXOR_MaxPixelCluster10000") || MTrigger.CheckTriggerStartWith("HLT_HIUPC_SingleJet12_ZDC1nAsymXOR_MaxPixelCluster10000");
           MDzeroUPC.isL1ZDCXORJet16 = MTrigger.CheckTriggerStartWith("HLT_HIUPC_SingleJet16_ZDC1nXOR_MaxPixelCluster10000") || MTrigger.CheckTriggerStartWith("HLT_HIUPC_SingleJet16_ZDC1nAsymXOR_MaxPixelCluster10000");
 
-          incl_ZDCOr = MDzeroUPC.isL1ZDCOr_Max10000 || MDzeroUPC.isL1ZDCOr_Min400_Max10000 || MDzeroUPC.isL1ZDCOr_Max400_Pixel || MDzeroUPC.isL1ZDCXORJet12;
+          incl_ZDCOr = MDzeroUPC.isL1ZDCOr_Min400_Max10000 || MDzeroUPC.isL1ZDCOr_Max400_Pixel || MDzeroUPC.isL1ZDCOr_Max10000;
           incl_ZDCXORJet = MDzeroUPC.isL1ZDCXORJet8 || MDzeroUPC.isL1ZDCXORJet12 || MDzeroUPC.isL1ZDCXORJet16;
-          incl_ZB = MDzeroUPC.isZeroBias_Min400_Max10000 || MDzeroUPC.isZeroBias_Max400_Pixel || MDzeroUPC.isZeroBias || MDzeroUPC.isZeroBias_Max10000;
+          incl_ZB = MDzeroUPC.isZeroBias_Min400_Max10000 || MDzeroUPC.isZeroBias_Max400_Pixel || MDzeroUPC.isZeroBias_Max10000;
         }
         
         MDzeroUPC.isNotBptxOR = MTrigger.CheckTriggerStartWith("HLT_HIL1NotBptxOR_v");
@@ -327,13 +329,14 @@ int main(int argc, char *argv[]) {
       //////////////////////////////////
       ////////// Multiplicity //////////
       //////////////////////////////////
-      int nTrackInAcceptanceHP = 0;
+      int nTrackInAcceptanceHP, nTrackHP = 0;
       for (int iTrack = 0; iTrack < MTrackPbPbUPC.nTrk; iTrack++) {
+        if (MTrackPbPbUPC.highPurity->at(iTrack) == false)
+          continue;
+        nTrackHP++;
         if (MTrackPbPbUPC.trkPt->at(iTrack) <= 0.5)
           continue;
         if (fabs(MTrackPbPbUPC.trkEta->at(iTrack)) >= 2.4)
-          continue;
-        if (MTrackPbPbUPC.highPurity->at(iTrack) == false)
           continue;
         nTrackInAcceptanceHP++;
       }
@@ -345,21 +348,51 @@ int main(int argc, char *argv[]) {
       if (MDzero.Dsize == 20000) cout << "[WARNING] Event " << iE << " has max Dsize!" << endl;
       int countSelDzero = 0;
       for (int iD = 0; iD < MDzero.Dsize; iD++) {
-        bool DpassCutNominal_           = DpassCutNominal(MDzero, iD);
-        bool DpassCutSystDsvpvSig_      = DpassCutSystDsvpvSig(MDzero, iD);
-        bool DpassCutSystDtrkPt_        = DpassCutSystDtrkPt(MDzero, iD);
-        bool DpassCutSystDalpha_        = DpassCutSystDalpha(MDzero, iD);
-        bool DpassCutSystDalphaDdtheta_ = DpassCutSystDalphaDdtheta(MDzero, iD);
-        bool DpassCutSystDdtheta_       = DpassCutSystDdtheta(MDzero, iD);
-        bool DpassCutSystDchi2cl_       = DpassCutSystDchi2cl(MDzero, iD);
-        bool DpassCutLoose_             = DpassCutLoose(MDzero, iD);
-        bool DpassCut23PAS_             = DpassCut23PAS(MDzero, iD);
-        bool DpassCut23LowPt_           = DpassCut23LowPt(MDzero, iD);
-        bool DpassCut23PASSystDsvpvSig_ = DpassCut23PASSystDsvpvSig(MDzero, iD);
-        bool DpassCut23PASSystDtrkPt_   = DpassCut23PASSystDtrkPt(MDzero, iD);
-        bool DpassCut23PASSystDalpha_   = DpassCut23PASSystDalpha(MDzero, iD);
-        bool DpassCut23PASSystDchi2cl_  = DpassCut23PASSystDchi2cl(MDzero, iD);
+        const bool DpassCutNominal_           = DpassCutNominal(MDzero, iD);
+        const bool DpassCutSystDsvpvSig_      = DpassCutSystDsvpvSig(MDzero, iD);
+        const bool DpassCutSystDtrkPt_        = DpassCutSystDtrkPt(MDzero, iD);
+        const bool DpassCutSystDalpha_        = DpassCutSystDalpha(MDzero, iD);
+        const bool DpassCutSystDalphaDdtheta_ = DpassCutSystDalphaDdtheta(MDzero, iD);
+        const bool DpassCutSystDdtheta_       = DpassCutSystDdtheta(MDzero, iD);
+        const bool DpassCutSystDchi2cl_       = DpassCutSystDchi2cl(MDzero, iD);
+        const bool DpassCutLoose_             = DpassCutLoose(MDzero, iD);
+        const bool DpassCut23PAS_             = DpassCut23PAS(MDzero, iD);
+        const bool DpassCut23LowPt_           = DpassCut23LowPt(MDzero, iD);
+        const bool DpassCut23PASSystDsvpvSig_ = DpassCut23PASSystDsvpvSig(MDzero, iD);
+        const bool DpassCut23PASSystDtrkPt_   = DpassCut23PASSystDtrkPt(MDzero, iD);
+        const bool DpassCut23PASSystDalpha_   = DpassCut23PASSystDalpha(MDzero, iD);
+        const bool DpassCut23PASSystDchi2cl_  = DpassCut23PASSystDchi2cl(MDzero, iD);
 
+        std::map<std::string, float> mvaval;
+        for (auto& [m, _] : MDzeroUPC.Dmva)
+          mvaval[m] = -999.;
+        if (do_mva) { 
+          auto idxpt = mytmva::whichbin(MDzero.Dpt[iD], ptbinsMVA);
+          auto mvay = MDzero.Dy[iD];
+          if (!IsData) { // MC
+            if (MDzeroUPC.ZDCNgamma) mvay = 0 - MDzero.Dy[iD];
+          } else { // data
+            if (MDzeroUPC.ZDCsumPlus > MDzeroUPC.ZDCsumMinus) { // Ngamma-like
+              mvay = 0 - MDzero.Dy[iD];
+            }
+          }
+          // if (MDzeroUPC.ZDCgammaN || MDzeroUPC.ZDCNgamma) { // prioritize strict gammaN/Ngamma
+          //   if (MDzeroUPC.ZDCNgamma) mvay = 0 - MDzero.Dy[iD]; // Ngamma 0nXn
+          // } else { // if not 0nXn or Xn0n
+          //   if (MDzeroUPC.ZDCsumPlus > MDzeroUPC.ZDCsumMinus) { // Ngamma-like
+          //     mvay = 0 - MDzero.Dy[iD];
+          //   }
+          // }
+          auto idxy = mytmva::whichbin(mvay, ybinsMVA);
+          auto& mva = mvas.at(idxpt).at(idxy);
+          for (auto& [m, _] : MDzeroUPC.Dmva) {
+            if (mva.find(m) != mva.end() && mva.at(m)) {
+              mvaval[m] = mva.at(m)->evalmva(value, iD);
+            }
+          }
+        }
+        const bool DpassBDTLoose_ = mvaval["BDT"] > 0;
+        
         if (MDzero.Dpt[iD] < DptThreshold) continue;
         if (IsData) {
           if (ApplyDRejection=="or") { // OR for new cuts only
@@ -391,6 +424,7 @@ int main(int argc, char *argv[]) {
           else if (ApplyDRejection=="passystdtrkpt"   && !DpassCut23PASSystDtrkPt_) continue;
           else if (ApplyDRejection=="passystdalpha"   && !DpassCut23PASSystDalpha_) continue;
           else if (ApplyDRejection=="passystdchi2cl"  && !DpassCut23PASSystDchi2cl_) continue;
+          else if (ApplyDRejection=="bdt" && !DpassBDTLoose_) continue;
         } // if (IsData) {
         else {
           if (ApplyDRejection == "genmatched" && !(MDzero.Dgen[iD] == 23333 || MDzero.Dgen[iD] == 23344 ||
@@ -417,6 +451,10 @@ int main(int argc, char *argv[]) {
         MDzeroUPC.Dtrk1P->push_back(          MDzero.Dtrk1P[iD]);
         MDzeroUPC.Dtrk1Pt->push_back(         MDzero.Dtrk1Pt[iD]);
         MDzeroUPC.Dtrk1PtErr->push_back(      MDzero.Dtrk1PtErr[iD]);
+        MDzeroUPC.Dtrk1Dz1->push_back(         MDzero.Dtrk1Dz1[iD]);
+        MDzeroUPC.Dtrk1DzError1->push_back(      MDzero.Dtrk1DzError1[iD]);
+        MDzeroUPC.Dtrk1Dxy1->push_back(         MDzero.Dtrk1Dxy1[iD]);
+        MDzeroUPC.Dtrk1DxyError1->push_back(      MDzero.Dtrk1DxyError1[iD]);
         MDzeroUPC.Dtrk1Eta->push_back(        MDzero.Dtrk1Eta[iD]);
         MDzeroUPC.Dtrk1dedx->push_back(       MDzero.Dtrk1dedx[iD]);
         MDzeroUPC.Dtrk1MassHypo->push_back(   MDzero.Dtrk1MassHypo[iD]);
@@ -442,13 +480,16 @@ int main(int argc, char *argv[]) {
         MDzeroUPC.Dtrk2P->push_back(          MDzero.Dtrk2P[iD]);
         MDzeroUPC.Dtrk2Pt->push_back(         MDzero.Dtrk2Pt[iD]);
         MDzeroUPC.Dtrk2PtErr->push_back(      MDzero.Dtrk2PtErr[iD]);
+        MDzeroUPC.Dtrk2Dz1->push_back(         MDzero.Dtrk2Dz1[iD]);
+        MDzeroUPC.Dtrk2DzError1->push_back(      MDzero.Dtrk2DzError1[iD]);
+        MDzeroUPC.Dtrk2Dxy1->push_back(         MDzero.Dtrk2Dxy1[iD]);
+        MDzeroUPC.Dtrk2DxyError1->push_back(      MDzero.Dtrk2DxyError1[iD]);
         MDzeroUPC.Dtrk2Eta->push_back(        MDzero.Dtrk2Eta[iD]);
         MDzeroUPC.Dtrk2dedx->push_back(       MDzero.Dtrk2dedx[iD]);
         MDzeroUPC.Dtrk2MassHypo->push_back(   MDzero.Dtrk2MassHypo[iD]);
         MDzeroUPC.Dtrk2PixelHit->push_back(   MDzero.Dtrk2PixelHit[iD]);
         MDzeroUPC.Dtrk2StripHit->push_back(   MDzero.Dtrk2StripHit[iD]);
-        if (DoPID && MDzero.Dtrk2P[iD] < 2.5) // Only do PID for p_track < 2 GeV
-        {
+        if (DoPID && MDzero.Dtrk2P[iD] < 2.5) { // Only do PID for p_track < 2 GeV
           MDzeroUPC.Dtrk2PionScore->push_back(GetPIDScore(
             MDzero.Dtrk2P[iD], MDzero.Dtrk2dedx[iD],
             fdedxPionCenter, fdedxPionSigmaLo, fdedxPionSigmaHi));
@@ -477,6 +518,9 @@ int main(int argc, char *argv[]) {
         MDzeroUPC.DpassCut23PASSystDtrkPt->push_back(   DpassCut23PASSystDtrkPt_);
         MDzeroUPC.DpassCut23PASSystDalpha->push_back(   DpassCut23PASSystDalpha_);
         MDzeroUPC.DpassCut23PASSystDchi2cl->push_back(  DpassCut23PASSystDchi2cl_);
+        for (auto& [m, br] : MDzeroUPC.Dmva)
+          br->push_back(mvaval.at(m));
+
         if (!IsData) {
           MDzeroUPC.Dgen->push_back(MDzero.Dgen[iD]);
           bool isSignalGenMatched = (MDzero.Dgen[iD] == 23333 || MDzero.Dgen[iD] == 41022 || MDzero.Dgen[iD] == 41044) && MDzero.Dgenpt[iD] > 0.;
@@ -492,23 +536,6 @@ int main(int argc, char *argv[]) {
           MDzeroUPC.DisSignalpipi->push_back(ispipi);
         }
 
-        if (do_mva && (MDzeroUPC.ZDCgammaN || MDzeroUPC.ZDCNgamma)) { // ZDCgammaN and Ngamma works for both data and MC
-          auto idxpt = mytmva::whichbin(MDzero.Dpt[iD], mytmva::ptbins);
-          auto mvay = MDzeroUPC.ZDCgammaN ? MDzero.Dy[iD] : (0-MDzero.Dy[iD]); // 
-          auto idxy = mytmva::whichbin(mvay, ybinsMVA);
-          auto& mva = mvas.at(idxpt).at(idxy);
-          for (auto& [m, br] : MDzeroUPC.Dmva) {
-            float mvaval = -999.;
-            if (mva.find(m) != mva.end() && mva.at(m))
-              mvaval = mva.at(m)->evalmva(value, iD);
-            br->push_back(mvaval);
-          }
-        } else {
-          for (auto& [_, br] : MDzeroUPC.Dmva) {
-            br->push_back(-999.);
-          }
-        }
-        
       }
 
       MDzeroUPC.Dsize = countSelDzero;

@@ -9,16 +9,15 @@ fi
 MAXFILENO=100000000
 
 # Exe parameters
-Year=2025 ; IsData=true ; ApplyDRejection=no ; ApplyTriggerRejection=0 ; DptThreshold=1 ; ApplyZDCGapRejection=0 ; # Data 2025
+# Year=2025 ; IsData=true ; ApplyDRejection=no ; ApplyTriggerRejection=0 ; DptThreshold=2 ; ApplyZDCGapRejection=0 ; # Data 2025
 # Year=2023 ; IsData=true ; ApplyDRejection=no ; ApplyTriggerRejection=2 ; DptThreshold=2 ; ApplyZDCGapRejection=0 ; # Data 2023 ZDCOr
 # Year=2025 ; IsData=true ; ApplyDRejection=no ; ApplyTriggerRejection=3 ; DptThreshold=0 ; ApplyZDCGapRejection=0 ; # Data 2025 ZB
-# Year=2025 ; IsData=false ; ApplyDRejection=genmatched ; ApplyTriggerRejection=0 ; DptThreshold=1 ; ApplyZDCGapRejection=0 ; # MC 2025
+Year=2025 ; IsData=false ; ApplyDRejection=genmatched ; ApplyTriggerRejection=0 ; DptThreshold=2 ; ApplyZDCGapRejection=0 ; # MC 2025
 # Year=2024 ; IsData=false ; ApplyDRejection=genmatched ; ApplyTriggerRejection=0 ; DptThreshold=2 ; ApplyZDCGapRejection=0 ; # MC 2024
 IsGammaNMCtype=true
 #
-# PRIMARY="Dzero_260714-gen"
-# PRIMARY="Dzero_260928-symmva"
-PRIMARY="Dzero_261002-lowpt"
+PRIMARY="Dzero_260928-symmva"
+# PRIMARY="Dzero_261002-ptdiff"
 LABELTAG="" # e.g. versions or selections
 #
 [[ $ApplyDRejection != "no" ]] && LABELTAG+="_Drej-"$ApplyDRejection 
@@ -30,8 +29,9 @@ LABELDIR='Forest'${Year}'PbPb'
 # 
 EXEFILE=Execute_Dzero
 COPYfiles='../../../CommonCode/root/DzeroUPC_dedxMap.root' # wrt ./
-MVAfiles='../data/weights/TMVA_trainD0_260309-gammaN_sideband_BDT-BDTG-LD-CutsGA_0-1-2-3-4-5-6*' ; YbinsMVA='-2,-1,0,1,2' ;
-# MVAfiles='../data/weights/TMVA_trainD0_260813-gammaN_sideband_BDT-BDTG-LD_0-1-2-3-4-5-6*' ; YbinsMVA='-2,2' ;
+MVAfiles='../data/weights/TMVA_trainD0_260309-gammaN_sideband_BDT-BDTG-LD-CutsGA_0-1-2-3-4-5-6*' ; YbinsMVA='-2,-1,0,1,2' ; PtbinsMVA='2,5' ;
+# MVAfiles='../data/weights/TMVA_trainD0_260813-gammaN_sideband_BDT-BDTG-LD_0-1-2-3-4-5-6*' ; YbinsMVA='-2,2' ; PtbinsMVA='2,5' ;
+# MVAfiles='../data/weights/TMVA_trainD0_261002-gammaN_sideband_BDT_0-1-2-3-4-5-6*' ; YbinsMVA='-2,-1,0,1,2' ; PtbinsMVA='1,2,3,4,5' ;
 
 ###############################################################################
 ## IMPORTANT:
@@ -43,6 +43,7 @@ INPUTS=(
     # ------ gammaN -> IsGammaNMCtype=true
     # root://xrootd-vanderbilt.sites.opensciencegrid.org//store/user/wangj/SoftQCD-GNucleusToPromptD0ToKPi-GBeamA_UPC_5p36TeV_pythia8-evtgen/crab_HiForest_260904_prompt_GNucleusToD0-BeamA_SoftQCD_KPi_2025_trkpt0p1/260905_230035/000[0-1]
     # root://xrootd-vanderbilt.sites.opensciencegrid.org//store/user/wangj/SoftQCD-GNucleusToD0ToKPiKKPiPi-GBeamA_UPC_5p36TeV_pythia8-evtgen/crab_HiForest_260904_GNucleusToD0-BeamA_SoftQCD_KPiKKPiPi_2025_trkpt0p1/260906_001351/0000
+    # root://xrootd-vanderbilt.sites.opensciencegrid.org//store/user/wangj/SoftQCD-GNucleusToNonpromptD0ToKPi-GBeamA_UPC_5p36TeV_pythia8-evtgen/crab_HiForest_260904_nonprompt_GNucleusToD0-BeamA_SoftQCD_KPi_2025_trkpt0p1/261021_165517/0000
     # ------ Ngamma -> IsGammaNMCtype=false
     # root://xrootd-vanderbilt.sites.opensciencegrid.org//store/user/wangj/SoftQCD-GNucleusToPromptD0ToKPi-GBeamB_UPC_5p36TeV_pythia8-evtgen/crab_HiForest_260904_prompt_GNucleusToD0-BeamB_SoftQCD_KPi_2025_trkpt0p1/260905_235228/000[0-1]
     # root://xrootd-vanderbilt.sites.opensciencegrid.org//store/user/wangj/SoftQCD-GNucleusToD0ToKPiKKPiPi-GBeamB_UPC_5p36TeV_pythia8-evtgen/crab_HiForest_260904_GNucleusToD0-BeamB_SoftQCD_KPiKKPiPi_2025_trkpt0p1/260906_001916/000[0-1]
@@ -235,7 +236,7 @@ do
 
     if [ "$submit_jobs" -eq 1 ] ; then
         set -x
-        ./tt-condor-checkfile.sh $EXEFILE "$INPUTFILELIST" $OUTPUTDIR $MAXFILENO $LOGDIR $IsData $ApplyDRejection $IsGammaNMCtype $Year $ApplyTriggerRejection $DptThreshold $ApplyZDCGapRejection $WeightMVA "$YbinsMVA"
+        ./tt-condor-checkfile.sh $EXEFILE "$INPUTFILELIST" $OUTPUTDIR $MAXFILENO $LOGDIR $IsData $ApplyDRejection $IsGammaNMCtype $Year $ApplyTriggerRejection $DptThreshold $ApplyZDCGapRejection $WeightMVA "$YbinsMVA" "$PtbinsMVA"
         set +x
     fi
 
